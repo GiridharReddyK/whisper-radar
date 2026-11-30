@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Whisper: a passive-first, spectrum-aware 2.4 GHz switched-antenna radar on a single USRP"
+authors:
+  - name: "Team GuardBand (K Giridhar Reddy, Kartik Rathod, Ishan Rathod, K Prashanth, Sanjay NS)"
+version: "0.1.0"
+date-released: "2026-11-30"
+license: MIT
+keywords:
+  - radar
+  - USRP
+  - GNU Radio
+  - spectrum sharing
+  - FSK ranging
+  - MIMO radar
