@@ -1,0 +1,261 @@
+% =====================================================================
+%  IEEE RadarConf'27 Radar Challenge -- Proposal, Team GuardBand
+%  Whisper: passive-first, spectrum-aware 2.4 GHz switched-antenna radar
+%  Format: IEEE conference (A4, two columns, Times 10 pt), as in the
+%  RC27 proposal template v3: up to 4 pages plus references.
+%  Build: pdflatex whisper_proposal.tex (run twice), or latexmk -pdf.
+%  Figures are TikZ/pgfplots sources in figures/ (no image files needed).
+%  Submit as: RC27_GuardBand_OpenTopic.pdf
+% =====================================================================
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shadows,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------------
+%  Items still to fill in print in red. Set \draftmarksfalse to submit.
+% ---------------------------------------------------------------------
+\newif\ifdraftmarks
+\draftmarkstrue
+\newcommand{\fillin}[1]{\ifdraftmarks\textcolor{red!75!black}{\textbf{#1}}\else #1\fi}
+
+% ---------------------------------------------------------------------
+%  FILL IN HERE
+% ---------------------------------------------------------------------
+\newcommand{\TeamName}{Team GuardBand}
+\newcommand{\RepoURL}{\fillin{https://github.com/<account>/whisper-radar}}
+\newcommand{\DeliveryLocation}{\fillin{[City, State]}, India}
+\newcommand{\ContactEmail}{Sanjayns1998.2@gmail.com}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\setlength{\tabcolsep}{3.5pt}
+\newcommand{\tickbox}{\ensuremath{\boxtimes}}
+\newcommand{\emptybox}{\ensuremath{\square}}
+
+\begin{document}
+
+\title{Whisper: A Passive-First, Spectrum-Aware 2.4\,GHz\\Switched-Antenna Radar on a Single USRP}
+
+\author{\IEEEauthorblockN{\TeamName}
+\IEEEauthorblockA{K Giridhar Reddy, Kartik Rathod, Ishan Rathod, K Prashanth, Sanjay NS (team lead)\\
+IIT Hyderabad \,\textperiodcentered\, Magna Yuma Pvt Ltd \,\textperiodcentered\, Honeywell Technologies \,\textperiodcentered\, India \,\textperiodcentered\, \ContactEmail\\
+Code repository: \RepoURL\\[2pt]
+\textbf{Theme:} Open topic (combines themes 5.1, 5.2 and 5.4) \,\textperiodcentered\, \textbf{Software:} GNU Radio}}
+
+\maketitle
+
+\begin{abstract}
+The 2.4\,GHz band is crowded with Wi-Fi, Bluetooth and drone links. A receiver can find these emitters without transmitting, but it cannot see a person or a drone that is silent; an active radar can, but it must share the band without disturbing Wi-Fi. Whisper does both on one USRP N310. In \emph{Listen} mode, four antennas give the azimuth and elevation of Wi-Fi emitters from packet phase, without decoding any packet. In \emph{Whisper} mode, the radar sends short, low-duty pulses (25\,mW EIRP peak) only in the vacant gaps between occupied Wi-Fi channels, found by a survey before each run. Doppler processing separates moving targets from walls and leakage, range comes from the phase difference between pulses on different frequencies (frequency-shift keying, FSK, ranging), and angle comes from the array. A custom RP2040 switch board, stepped by the USRP GPIO, lets any antenna transmit while the others receive. At RadarConf'27 we will show, live, the bearing of a phone hotspot, the range, speed and angle of a walking person and a propeller target, and Wi-Fi throughput with the radar off and on.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Angle of arrival, cognitive radar, FSK ranging, MIMO radar, software-defined radio, spectrum sharing.
+\end{IEEEkeywords}
+
+% Fig. 1 is a full-width float; it is placed here so that it appears at the top of page 2.
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig1-block-diagram.tex}}
+\caption{Whisper system. The switch board routes the single USRP transmit output to any antenna and each antenna to its own receive channel; a coupled sample of every pulse returns on the calibration (CAL) bus. The RP2040 steps the switch state on each USRP GPIO strobe. Solid lines: RF and signal flow; dashed: control; thick grey: IQ data.}
+\label{fig:block}
+\end{figure*}
+
+% =====================================================================
+\section{Objective}
+The 2.4\,GHz ISM band (S band~\cite{std521}) carries Wi-Fi, Bluetooth and most consumer drone links. Many targets announce themselves by transmitting (a phone hotspot, a Wi-Fi camera, a drone's video link), and a receiver can find their direction without transmitting. But a walking person, or a drone flying a pre-programmed route with its link off, is silent and needs an active radar, which in turn must not disturb the Wi-Fi it shares the band with. In India, 2400--2483.5\,MHz is licence-exempt for radiodetermination devices up to 25\,mW EIRP on a non-interference basis~\cite{gsr1047}.
+
+Wi-Fi-based passive radar and Wi-Fi emitter localisation have been shown for people and drones~\cite{martelli,milani}; they need access points as illuminators. Whisper adds its own low-power, spectrum-aware active mode, placed only in vacant gaps between occupied Wi-Fi channels, on one USRP with a switched antenna array. The work combines theme 5.1 (quasi-monostatic radar with range--Doppler processing), theme 5.2 (coherent array and MIMO virtual array) and theme 5.4 (sense-then-adapt coexistence), so we submit it as an open topic. Radar terms follow IEEE Std 686~\cite{std686}.
+
+\begin{itemize}
+\item \textbf{We will deliver:} (i) an RP2040 antenna switch board, measured on a VNA; (ii) Listen mode: azimuth and elevation of Wi-Fi emitters from packet phase, without decoding; (iii) Whisper mode: detection, radial speed, range and angle of people, a fan and a propeller target indoors, and a small drone outdoors; (iv) spectrum survey, automatic choice of a vacant slice and listen-before-talk, with Wi-Fi throughput measured radar off and on; (v) an open repository with code, raw IQ data and results.
+\item \textbf{If time allows (stretch goal):} passive--active fusion with a tracker; full-power four-state MIMO virtual array; pulse sequencing and per-pulse integration in the FPGA (RFNoC); a Wi-Fi passive-radar mode (theme 5.3) as a fall-back.
+\end{itemize}
+
+% =====================================================================
+\section{Approach}
+Whisper is a fixed-site sensor with four identical antennas, a switch board and one USRP (Fig.~\ref{fig:block}). It works \emph{passive-first}: by default all four antennas receive (Listen mode). Short active frames (Whisper mode) are interleaved with listening, because a silent target cannot be found by listening alone; an active frame can also be called to measure the range of an emitter found in Listen mode. The share of active frames is a software setting (default 20\,\%), so the average air-time is about 1\,\%.
+\begin{itemize}
+\item \textbf{Signal used:} Listen: received 802.11 packets~\cite{std80211} in 20\,MHz channels. Whisper: gated CW pulses of 4.2\,\textmu s at a pulse repetition frequency (PRF) of 12\,kHz (5\,\% duty), on three tones $f_1$, $f_1+2$\,MHz and $f_1+26$\,MHz in vacant guard gaps (Fig.~\ref{fig:spec}a); occupied bandwidth about 0.5\,MHz; peak EIRP $\le$25\,mW.
+\item \textbf{Processing steps:} Listen: packet detection on the 802.11 short training field $\rightarrow$ $4\times4$ covariance $\rightarrow$ 2-D angle search on the calibrated array model. Whisper: per-pulse integration $\rightarrow$ loopback-referenced leakage removal $\rightarrow$ Doppler FFT over a 0.1\,s coherent processing interval (CPI) $\rightarrow$ CFAR detection~\cite{skolnik} $\rightarrow$ FSK range and angle per Doppler cell $\rightarrow$ tracking and display.
+\item \textbf{Software:} GNU Radio 3.10, UHD 4 (timed commands, GPIO), C++/Python blocks, NumPy/SciPy; RP2040 firmware in C (Pico SDK, PIO).
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\input{figures/fig2a-spectrum.tex}\\[-1pt]
+{\footnotesize (a)}\\[3pt]
+\resizebox{\columnwidth}{!}{\input{figures/fig2b-layout.tex}}\\[-1pt]
+{\footnotesize (b)}
+\caption{(a) Spectrum plan with Wi-Fi channels 1, 6 and 11 in use (grey, typical spectra), Bluetooth advertising channels (blue), Zigbee channels 15 and 20 (violet), clean slices (green) and the Whisper tones $f_1$--$f_3$ (red); hatched: outside the licence-exempt band. (b) L-shaped antenna layout; D is the main transmit antenna.}
+\label{fig:spec}
+\end{figure}
+
+\subsection{Whisper Waveform and Doppler}
+The USRP local oscillator (LO) is fixed at 2437.000\,MHz, the centre of Wi-Fi channel 6, where the OFDM centre subcarrier is unused; residual LO leakage therefore falls on a null. Tones are set digitally, so phase stays coherent through a run. With channels 1, 6 and 11 in use, the clean slices are about 2421.5--2424\,MHz and 2446--2448.5\,MHz, clear of the Bluetooth advertising channel at 2426\,MHz and Zigbee channels 15 and 20. A typical choice is $f_1\approx2421.8$\,MHz, $f_2=f_1+2$\,MHz and $f_3=f_1+26$\,MHz; the actual values come from the site survey. One frame has 12 pulses (four transmit states $\times$ three tones), so the frame rate is 1\,kHz and the unambiguous radial speed is $\pm30.8$\,m/s. A walking person (1.5\,m/s) gives a Doppler shift of about 24\,Hz and a drone at 15\,m/s about 244\,Hz; a 0.1\,s CPI resolves 0.62\,m/s. Propeller tips move much faster, so a micro-Doppler mode uses one tone and one transmit state at the full 12\,kHz PRF ($\pm6$\,kHz). Transmit and receive use different antennas, so the receiver records during the pulse. Echoes from 2--30\,m arrive within 200\,ns, so each pulse is integrated to one complex sample per channel.
+
+\subsection{Range from Tone Phase}
+A pulse only 0.5\,MHz wide cannot resolve range by timing at 2--30\,m. Instead, for a target in one Doppler cell, the phase difference $\Delta\phi$ between tones $\Delta f$ apart gives
+\begin{align}
+R&=\frac{c\,\Delta\phi}{4\pi\Delta f}, \qquad R_{\mathrm{ua}}=\frac{c}{2\Delta f},\\
+\sigma_R&\approx\frac{c}{4\pi\Delta f\sqrt{\mathrm{SNR}}},
+\end{align}
+with SNR per tone after integration~\cite{skolnik}. At 30\,dB SNR, the 2\,MHz pair gives $R_{\mathrm{ua}}=75$\,m and $\sigma_R\approx0.38$\,m; the 26\,MHz pair gives $R_{\mathrm{ua}}=5.8$\,m and $\sigma_R\approx2.9$\,cm. The close pair removes the 5.8\,m ambiguity of the wide pair. The tones are sent in different pulses, so the phase drift $2\pi f_D\Delta t$ from target motion is removed using the measured Doppler shift $f_D$; without this, a fast drone would bias the range by metres. $R$ is half the transmitter--target--receiver path; the small antenna offsets are corrected from the known geometry. Limits: one target per Doppler cell, and indoor multipath.
+
+\subsection{Antenna Layout and Switched Array}
+A regular $2\times2$ array at 4$\lambda$ (49\,cm) spacing isolates well, but its beam repeats (grating lobes) about every 14$^\circ$: in our simulation it chose a wrong lobe in 96\,\% of single-emitter trials, even at 30\,dB SNR. We therefore use an L-shaped layout (Fig.~\ref{fig:spec}b): B and C sit 0.6$\lambda$ (7.4\,cm) from A along the two axes, and D is about 4$\lambda$ (47--52\,cm) from all three. The short baselines give an unambiguous coarse angle over $\pm50^\circ$ azimuth and $\pm30^\circ$ elevation, and the long ones give precision: in simulation, 1\,\% gross errors at 20\,dB SNR per antenna, none at 30\,dB, and about 0.3$^\circ$ RMS at 30\,dB. D is the main transmitter (1\,TX/3\,RX), with about 34\,dB path loss to the others plus pattern and absorber isolation. In the four-state rotation, A, B and C also transmit at reduced power, for calibration and the MIMO virtual array~\cite{li}: 12 TX--RX measurements on 6 virtual positions, whose reciprocal pairs check the calibration.
+
+\subsection{Leakage, Calibration and Link Budget}
+All channels share one reference and the LO stays fixed, so the direct TX-to-RX leakage is coherent and steady. It is removed by subtracting a loopback-referenced estimate and by suppressing the zero-Doppler cell; returns from walls are removed in the same way. Static phase offsets between channels are measured at the start of each session through the calibration bus, and checked with a reference emitter at a surveyed point. With 25\,mW EIRP, 6\,dBi receive antennas, 8\,dB noise figure, three receive channels, 5\,\% duty, a 0.1\,s CPI and 6\,dB total losses, the energy SNR for a 1\,m$^2$ person is about 71, 51 and 31\,dB at 10, 30 and 100\,m, and for a 0.01\,m$^2$ drone about 51, 31 and 11\,dB. A drone stays above a 13\,dB detection threshold up to about 85\,m in free space, so no external LNA is needed.
+
+\subsection{Spectrum-Aware Operation and Privacy}
+Before each session, a wideband survey records the occupancy of all Wi-Fi channels in 2400--2483.5\,MHz. The controller picks the cleanest slices and checks them again, listen-before-talk, before every active frame; if a slice is busy, the frame moves or is skipped. Coexistence is measured on our own Wi-Fi test link (iperf3 throughput and retry counts from the test access point and client), with a Bluetooth packet counter and spectrum captures, radar off and on. Listen mode uses only RF phase and amplitude: no packet is demodulated, and no MAC address or payload is stored.
+
+% =====================================================================
+\section{Hardware}
+\textbf{Preferred USRP tier: Advanced, USRP N310.} Its four coherent receive channels on a common reference let Listen mode use all four antennas at once. The front-panel GPIO steps the switch board in time with each pulse, 10\,GbE streams raw IQ for the open dataset, its bandwidth covers both guard gaps around one fixed LO, and the FPGA supports the RFNoC stretch goal. The X-series is not needed, as our signals are narrow. A two-channel B210 or N321 can also run Whisper with a variant of the board (one receive channel steps through the antennas, the other records the loopback), at a lower update rate.
+
+\textbf{Switch board} (Fig.~\ref{fig:block}). In transmit state $k$, receive channel $k$ takes the coupled pulse from the calibration bus as a per-pulse loopback reference. The RP2040 PIO steps a stored state table on each USRP GPIO strobe and returns the state index, so every pulse is tagged; switch settling (under 10\,\textmu s for ADRF5040-class absorptive switches) fits in the 79\,\textmu s gap between pulses. USB carries configuration, logs and a hardware TX-inhibit. First bring-up uses connectorised Mini-Circuits ZSWA-4-30DR+ switches.
+
+\begin{table}[!t]
+\caption{Hardware Plan}
+\label{tab:hw}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}LL@{}}
+\toprule
+\textbf{What we need from NI (Sec.\ 6.1)} & \textbf{What we will provide ourselves (Sec.\ 6.2)}\\
+\midrule
+1$\times$ USRP N310 (Advanced tier); a B210 is acceptable as fall-back & Host PC (Ubuntu 22.04, GNU Radio 3.10, UHD 4) with 10\,GbE SFP+ card and cable\\
+4$\times$ standard 2.4\,GHz antennas (e.g.\ VERT2450) for early tests & 4$\times$ fabricated 2.4\,GHz antennas tuned on a VNA; L-shaped jig, mounts, tripod, RF absorber\\
+About 10 SMA cables; 10, 20 and 30\,dB attenuators; DC blocks & RP2040 switch board (2 units, 1 spare); 2$\times$ ZSWA-4-30DR+ for bring-up; coupler and 1:4 splitter\\
+1$\times$ 2-way and 1$\times$ 4-way splitter/combiner (calibration, cabled ranging) & VNA covering 2.4\,GHz, 2.4\,GHz signal generator, spectrum-survey receiver; coax delay lines of known length\\
+OctoClock-G / GPSDO: not needed (one USRP) & Targets and truth: corner reflector, hotspots, fan, propeller rig, nano drone (GPS log), laser rangefinder; Wi-Fi test link; lab space\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Expected Results}
+Every result is compared with an independent reference and published with the raw data (Table~\ref{tab:targets}).
+
+\begin{table}[!t]
+\caption{Performance Targets}
+\label{tab:targets}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}L>{\raggedright\arraybackslash}p{2.1cm}L@{}}
+\toprule
+\textbf{What we will measure} & \textbf{Target value} & \textbf{How we will test it}\\
+\midrule
+Bearing of a Wi-Fi emitter (Listen) & $<5^\circ$ RMS within $\pm45^\circ$ & Phone hotspot at tape-surveyed grid points\\
+Range by tone phase, cabled (end-January baseline) & error $<10$\,cm & Coax delay lines of known length\\
+Range and angle of a real target (Whisper) & $<0.5$\,m and $<5^\circ$ RMS, line of sight & Corner reflector and person at 2--20\,m; laser rangefinder\\
+Radial speed and micro-Doppler & blade-tip speed within 5\,\% & Fan and propeller rig at known RPM (tachometer)\\
+Drone detection, outdoor & detected in $\ge$90\,\% of CPIs at 30\,m ($P_{\mathrm{FA}}=10^{-4}$) & Nano drone with onboard GPS log\\
+Switch board & isolation $>35$\,dB, loss $<3$\,dB, settling $<10$\,\textmu s & VNA and USRP loopback\\
+Coexistence & change within radar-off run-to-run spread & iperf3 Wi-Fi link, Bluetooth counter, spectrum captures\\
+Real-time operation & $\ge$10 updates/s & Live demo with logged latency\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Timeline}
+The switch board is on the critical path, so it is designed and ordered in December (Table~\ref{tab:time}).
+
+\begin{table}[!t]
+\caption{Milestones}
+\label{tab:time}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.25cm}L@{}}
+\toprule
+\textbf{Month} & \textbf{Plan}\\
+\midrule
+Dec 2026 & Site survey; link-budget, waveform and array simulation; switch-board schematic, layout and part orders; repository set-up\\
+Jan 2027 & Receive kit, set up and test; timed pulses and GPIO; cabled FSK ranging check (end-January baseline); switch board v1 assembled\\
+Feb 2027 & Switch board and antennas measured on VNA; jig built; Listen mode on four antennas; Whisper mode with Doppler and FSK range\\
+Mar 2027 & Array calibration and four-state rotation; passive--active switching; first measurements indoors and outdoors; coexistence tests\\
+Apr 2027 & Interim review; drone trial; stretch goals; final video, poster and repository release; rehearse demo\\
+May 2027 & Live demo at RadarConf'27, Bengaluru\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Main risk and backup plan.} If the stretch goals are not reached, we will still show Listen-mode bearings of a phone hotspot, cabled FSK ranging, and Doppler detection, range and angle of a walking person with D as a fixed transmitter. Specific risks and backups:
+\begin{itemize}
+\item \emph{Switch board late} (ADRF5040-class evaluation boards are quoted at about 10 weeks): order in December; use connectorised switches meanwhile, or fixed antennas without rotation.
+\item \emph{Leakage or channel mismatch:} D as main transmitter, absorber, per-state TX power, loopback cancellation, session calibration; every test starts cabled.
+\item \emph{Crowded venue or indoor multipath:} automatic slice choice and listen-before-talk; line-of-sight and multipath cases reported separately; outdoor and cabled demonstrations.
+\item \emph{Drone flight not possible:} fly only at a permitted site under the Drone Rules, 2021; otherwise a propeller rig on a mast.
+\end{itemize}
+
+\textbf{Safe testing.} All switch, calibration and ranging tests start cabled, with attenuators. Over-the-air tests use pulses only, at $\le$25\,mW EIRP peak (about 1.25\,mW average during active frames), inside 2400--2483.5\,MHz, after a site survey, with listen-before-talk and a hardware TX-inhibit. We do no jamming or deception work. The team lead, Sanjay NS, takes responsibility for the loaned hardware and lab safety.
+
+% =====================================================================
+\section{Team}
+\begin{table}[!t]
+\caption{Team Members}
+\label{tab:team}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.7cm}L@{}}
+\toprule
+\textbf{Name} & \textbf{Role} & \textbf{Skills}\\
+\midrule
+K Giridhar Reddy & Simulation, system architecture & SDR, RF/IF chains, phased arrays\\
+Kartik Rathod & Antennas, switch-board PCB & Product development, PCB, firmware, antennas\\
+Ishan Rathod & Mechanical system design & Product design, 3D modelling, rotators\\
+K Prashanth & GNU Radio, software architecture & Systems software, Linux, open hardware\\
+Sanjay NS & Team lead; on-air verification, RF compliance & Wi-Fi and IoT security, hardware testing\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{K Giridhar Reddy} (kgiridharreddy.ieee@gmail.com), NPTEL Pre-Doctoral Fellow, Dept.\ of EE, IIT Hyderabad; ECE graduate of CBIT (final-year project: anti-spoofing EW antennas). Built SDR transceivers at NITK Surathkal, modelled radiometer RF/IF chains at RRI Bengaluru and designed phased-array antennas with RaoS Consultants. IEEE SPACE 2026 YP Laureate; amateur licence VU2TIO (General Grade).
+
+\textbf{Kartik Rathod} (database.kartik@gmail.com), Lead, New Product Development, Magna Yuma Pvt Ltd; takes products from requirement through architecture, schematic, PCB, bring-up and firmware. Builds HF/VHF/UHF antennas and passive RF components for noisy urban reception. Call sign VU36KR.
+
+\textbf{Ishan Rathod} (ishanrathod1012@gmail.com), Mechanical Design Engineer, New Product Development, Magna Yuma Pvt Ltd; product design, 3D modelling and manufacturing drawings. Works on radio, RF and antenna-rotator projects.
+
+\textbf{K Prashanth} (krvprashanth@riseup.net), freelance engineer working on systems software, CPUs/SoCs and hardware design, and towards contributions to Debian, open hardware and the Linux kernel. Licensed radio amateur (VU3JMT) and Joint Secretary of the Lamakaan Amateur Radio Club.
+
+\textbf{Sanjay NS} (team lead; \ContactEmail), Advanced Product Security Engineer, Honeywell Technologies: OT/ICS and IoT security, hardware penetration testing; leads a hardware and IoT pentesting working group. Author of SWARM, an open-source MQTT reconnaissance tool accepted to the Black Hat India 2026 Arsenal; HTB Certified Wi-Fi Pentesting Expert. Works on SSTV and satellite links with AMSAT India; call sign VU33SV.
+
+\textbf{Hardware delivery location:} \DeliveryLocation.
+
+% =====================================================================
+\section{Safety and Open Results (Mandatory)}
+\textbf{Every team must accept all of the conditions below. Tick each box. Proposals with any box left unticked will not be reviewed.}
+
+\noindent We will operate our system:
+
+\noindent\tickbox\ cabled\enspace \emptybox\ shielded\enspace \tickbox\ over the air \textit{(tick at least one)}
+
+\noindent\tickbox\ Any jamming or deception work (themes 5.5, 5.6) will be cabled or shielded only. We will not radiate it over the air.
+
+\noindent\tickbox\ Any over-the-air tests will use low power, in permitted bands only, and will follow local spectrum regulations.
+
+\noindent\tickbox\ We can receive the loaned hardware at the delivery location given in Section VI, and we will return it at the end of the Challenge.
+
+\noindent\tickbox\ We will publish our code and results openly.
+
+% =====================================================================
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{std686} \emph{IEEE Standard for Radar Definitions}, IEEE Std 686-2017.
+\bibitem{std521} \emph{IEEE Standard Letter Designations for Radar-Frequency Bands}, IEEE Std 521-2019.
+\bibitem{gsr1047} Ministry of Communications (WPC Wing), Govt.\ of India, ``Use of low power and very low power short range radio frequency devices (exemption from licensing requirement) rules,'' G.S.R.\ 1047(E), \emph{Gazette of India}, 18 Oct.\ 2018.
+\bibitem{martelli} T. Martelli, F. Murgia, F. Colone, C. Bongioanni and P. Lombardo, ``Detection and 3D localization of ultralight aircrafts and drones with a WiFi-based passive radar,'' in \emph{Proc. Int. Conf. Radar Systems (Radar 2017)}, Belfast, UK, 2017, doi: 10.1049/cp.2017.0423.
+\bibitem{milani} I. Milani, C. Bongioanni, F. Colone and P. Lombardo, ``Fusing measurements from Wi-Fi emission-based and passive radar sensors for short-range surveillance,'' \emph{Remote Sens.}, vol.~13, no.~18, art.~3556, 2021.
+\bibitem{li} J. Li and P. Stoica, ``MIMO radar with colocated antennas,'' \emph{IEEE Signal Process. Mag.}, vol.~24, no.~5, pp.~106--114, Sep.\ 2007.
+\bibitem{skolnik} M. I. Skolnik, \emph{Introduction to Radar Systems}, 3rd ed. New York, NY, USA: McGraw-Hill, 2001.
+\bibitem{std80211} \emph{IEEE Standard for Information Technology---Part 11: Wireless LAN MAC and PHY Specifications}, IEEE Std 802.11-2020.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,54 @@
+% Fig. 2(a) -- 2.4 GHz spectrum plan (pgfplots).
+% Uses \figcolwidth (defaults to \columnwidth).
+% Needs: \usepackage{pgfplots}\pgfplotsset{compat=1.18}, \usetikzlibrary{patterns}
+% Wi-Fi shapes are typical 20 MHz OFDM spectra (flat to +/-8.75 MHz, then skirts),
+% not the regulatory mask.
+\providecommand{\figcolwidth}{\columnwidth}
+\begin{tikzpicture}
+\begin{axis}[
+  width=\figcolwidth, height=3.95cm,
+  xmin=2397, xmax=2487, ymin=-45, ymax=13,
+  xtick={2400,2412,2437,2462,2483.5},
+  xticklabels={2400,2412,2437,2462,2483.5},
+  ytick={-40,-20,0},
+  xlabel={Frequency (MHz)}, ylabel={Level (dB)},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  xlabel shift=-3pt, ylabel shift=-4pt,
+  axis on top, clip=true,
+  every axis plot/.append style={line width=0.4pt},
+]
+% outside the licence-exempt band
+\fill[pattern=north east lines, pattern color=gray!70] (axis cs:2397,-45) rectangle (axis cs:2400,13);
+\fill[pattern=north east lines, pattern color=gray!70] (axis cs:2483.5,-45) rectangle (axis cs:2487,13);
+% clean slices
+\fill[green!22] (axis cs:2421.5,-45) rectangle (axis cs:2424,13);
+\fill[green!22] (axis cs:2446,-45) rectangle (axis cs:2448.5,13);
+% Wi-Fi channels 1, 6, 11 (typical spectrum)
+\addplot[fill=gray!35, draw=gray!75, fill opacity=0.85] coordinates
+  {(2392,-45) (2397,-40) (2401,-36) (2402.5,-28) (2403.25,0) (2420.75,0) (2421.5,-28) (2423,-36) (2427,-40) (2432,-45)}  -- cycle;
+\addplot[fill=gray!35, draw=gray!75, fill opacity=0.85] coordinates
+  {(2417,-45) (2422,-40) (2426,-36) (2427.5,-28) (2428.25,0) (2445.75,0) (2446.5,-28) (2448,-36) (2452,-40) (2457,-45)}  -- cycle;
+\addplot[fill=gray!35, draw=gray!75, fill opacity=0.85] coordinates
+  {(2442,-45) (2447,-40) (2451,-36) (2452.5,-28) (2453.25,0) (2470.75,0) (2471.5,-28) (2473,-36) (2477,-40) (2482,-45)}  -- cycle;
+% Zigbee 15 and 20 (2 MHz), Bluetooth advertising 37-39 (2 MHz)
+\fill[violet!55, fill opacity=0.8] (axis cs:2424,-45) rectangle (axis cs:2426,-14);
+\fill[violet!55, fill opacity=0.8] (axis cs:2449,-45) rectangle (axis cs:2451,-14);
+\fill[blue!60, fill opacity=0.8] (axis cs:2401,-45) rectangle (axis cs:2403,-8);
+\fill[blue!60, fill opacity=0.8] (axis cs:2425,-45) rectangle (axis cs:2427,-8);
+\fill[blue!60, fill opacity=0.8] (axis cs:2479,-45) rectangle (axis cs:2481,-8);
+% LO
+\draw[densely dashed, black] (axis cs:2437,-45) -- (axis cs:2437,13);
+% Whisper tones
+\foreach \f in {2421.8,2423.8,2447.8}{
+  \edef\tmp{\noexpand\draw[red!80!black, line width=1.1pt] (axis cs:\f,-45) -- (axis cs:\f,5);}\tmp
+}
+% labels
+\node[font=\tiny, anchor=south] at (axis cs:2412,0.5) {Wi-Fi ch 1};
+\node[font=\tiny, anchor=south west, inner sep=0.5pt] at (axis cs:2438.2,0.5) {ch 6};
+\node[font=\tiny, anchor=south, fill=white, inner sep=0.5pt] at (axis cs:2437,7.3) {LO};
+\node[font=\tiny, anchor=south] at (axis cs:2462,0.5) {ch 11};
+\node[font=\tiny, anchor=south east, text=red!80!black, inner sep=0.5pt] at (axis cs:2421.7,5) {$f_1$};
+\node[font=\tiny, anchor=south west, text=red!80!black, inner sep=0.5pt] at (axis cs:2423.9,5) {$f_2$};
+\node[font=\tiny, anchor=south, text=red!80!black, inner sep=0.5pt] at (axis cs:2447.8,5) {$f_3$};
+\end{axis}
+\end{tikzpicture}

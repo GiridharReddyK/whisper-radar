@@ -1,0 +1,98 @@
+% Fig. 1 -- Whisper system block diagram (TikZ).
+% Needs: \usetikzlibrary{arrows.meta,positioning,calc,shadows}
+% Drawn at about 17.8 cm x 5.9 cm (IEEE two-column text width).
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=1.5mm,width=1.3mm]},
+  blk/.style={draw, rounded corners=1pt, align=center, minimum height=7mm,
+              inner sep=2pt, fill=white},
+  sw/.style={blk, fill=blue!7, minimum width=15mm,
+             double copy shadow={shadow xshift=0.55mm, shadow yshift=-0.55mm,
+                                 fill=blue!7, draw=black}},
+  part/.style={blk, fill=blue!7, minimum width=15mm},
+  lis/.style={blk, fill=green!12, font=\scriptsize, minimum width=18mm, text width=16.5mm},
+  whi/.style={blk, fill=orange!15, font=\scriptsize, minimum width=18mm, text width=16.5mm},
+  rf/.style={->, line width=0.6pt},
+  ctl/.style={->, densely dashed, line width=0.5pt},
+  data/.style={<->, line width=2.2pt, draw=gray!60},
+  lbl/.style={font=\scriptsize, inner sep=1pt},
+  frame/.style={draw=gray!70, rounded corners=3pt, line width=0.6pt},
+  ant/.pic={\draw[line width=0.8pt] (0,0)--(0,0.30);
+            \draw[line width=0.8pt] (-0.14,0.47)--(0,0.30)--(0.14,0.47);}
+]
+
+% ---------------- Antennas ----------------
+\foreach \y/\n/\dy in {4.55/A/0.24, 3.85/B/0.08, 3.15/C/-0.08, 2.45/D/-0.24}{
+  \pic at (0.55,\y) {ant};
+  \node[lbl, anchor=east] at (0.38,\y+0.22) {\n};
+  \draw[line width=0.6pt] (0.55,\y) -- (1.15,\y) -- (2.22,3.45+\dy);
+}
+\node[lbl, align=center] at (0.75,1.75) {D = main TX};
+\node[lbl, align=center] at (0.75,1.25) {L-shaped array\\(Fig.~2b)};
+
+% ---------------- Switch board ----------------
+\draw[frame] (1.75,0.25) rectangle (7.95,5.45);
+\node[anchor=north west, font=\footnotesize\bfseries] at (1.82,5.40) {Switch board};
+
+\node[sw]   (tr)    at (3.00,3.45) {T/R SPDT\\$\times4$};
+\node[sw]   (rxcal) at (6.40,3.45) {RX/CAL\\SPDT $\times4$};
+\node[part] (sp4t)  at (3.00,1.30) {TX SP4T\\1\,:\,4};
+\node[part] (cpl)   at (6.40,1.30) {Coupler\\$-20$\,dB};
+\node[part] (spl)   at (6.40,2.38) {1\,:\,4 splitter};
+\node[blk, fill=yellow!18, minimum width=17mm] (mcu) at (4.70,4.72) {RP2040\\PIO state table};
+
+\draw[rf] (tr.east) -- node[lbl, above]{RX $\times4$} (rxcal.west);
+\draw[rf] (sp4t.north) -- node[lbl, left]{TX} (tr.south);
+\draw[rf] (cpl.west) -- (sp4t.east);
+\draw[rf] (cpl.north) -- (spl.south);
+\draw[rf] (spl.north) -- node[lbl, right, pos=0.3]{CAL bus} (rxcal.south);
+
+\draw[ctl] (mcu.south west) -- (tr.north east);
+\draw[ctl] (mcu.south east) -- (rxcal.north west);
+\draw[ctl] (mcu.south) .. controls (4.70,2.6) and (3.95,2.2) .. (sp4t.north east);
+
+% ---------------- USRP ----------------
+\draw[frame, fill=gray!8] (8.55,0.25) rectangle (10.45,5.45);
+\node[font=\footnotesize\bfseries] at (9.50,5.12) {USRP N310};
+\node[lbl, align=center] at (9.50,2.62) {LO fixed at\\2437.000\,MHz\\[2pt]shared\\reference\\[2pt]1 TX, 4 RX};
+\node[lbl, anchor=west] at (8.60,3.70) {RX0--3};
+\node[lbl, anchor=west] at (8.60,1.52) {TX0};
+\node[lbl, anchor=west] at (8.60,4.45) {GPIO};
+
+\draw[rf] (rxcal.east) -- node[lbl, above]{$\times4$} (8.55,3.45);
+\draw[rf] (8.55,1.30) -- (cpl.east);
+\draw[ctl, <->] (mcu.east) -- node[lbl, above, pos=0.55]{strobe in, state out} (8.55,4.72);
+
+% ---------------- Host PC ----------------
+\draw[frame] (11.45,0.25) rectangle (17.75,5.45);
+\node[anchor=north west, font=\footnotesize\bfseries] at (11.52,5.40) {Host PC};
+\node[anchor=north east, lbl] at (17.70,5.38) {GNU Radio + UHD};
+
+\node[blk, fill=yellow!18, minimum width=52mm, font=\scriptsize] (ctrl) at (14.60,4.55)
+     {\textbf{Mode controller}\\survey $\cdot$ slice choice $\cdot$ listen-before-talk $\cdot$ schedule};
+
+\node[lbl, anchor=west, text=green!40!black] at (11.66,3.86) {\textbf{Listen} (passive)};
+\node[lis] (l1) at (12.60,3.15) {Packet detect (L-STF)};
+\node[lis] (l2) at (14.60,3.15) {Covariance $4\times4$};
+\node[lis] (l3) at (16.60,3.15) {2-D AoA (az, el)};
+\draw[rf] (l1) -- (l2); \draw[rf] (l2) -- (l3);
+
+\node[lbl, anchor=west, text=orange!50!black] at (11.66,2.46) {\textbf{Whisper} (active)};
+\node[whi] (w1) at (12.60,1.78) {Integrate, cancel leakage};
+\node[whi] (w2) at (14.60,1.78) {Doppler FFT, CFAR};
+\node[whi] (w3) at (16.60,1.78) {FSK range, AoA};
+\draw[rf] (w1) -- (w2); \draw[rf] (w2) -- (w3);
+
+\node[blk, fill=gray!12, minimum width=52mm] (fus) at (14.60,0.70) {Fusion $\cdot$ tracking $\cdot$ display};
+\draw[rf] (w3.south) -- (w3.south |- fus.north);
+\draw[rf] (l3.east) -- (17.62,3.15) |- (fus.east);
+
+% IQ data into the two chains
+\draw[data] (10.45,2.45) -- node[lbl, above, text=black]{10\,GbE} (11.45,2.45);
+\draw[rf] (11.45,2.45) -- (11.58,2.45) |- (l1.west);
+\draw[rf] (11.58,2.45) |- (w1.west);
+
+% Control: timed commands to the USRP, USB to the RP2040
+\draw[ctl] (ctrl.west) -- node[lbl, above, pos=0.68, align=center]{timed\\cmds} (10.45,4.55);
+\draw[ctl, <->] (mcu.north) -- (4.70,5.78) -| node[lbl, above, pos=0.25]{USB: configuration, logging, TX inhibit} (ctrl.north);
+\end{tikzpicture}
