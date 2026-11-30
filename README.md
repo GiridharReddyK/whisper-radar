@@ -86,7 +86,7 @@ We are amateur radio operators and treat non-interference as a hard rule. In sho
 |---|---|---|
 | K Giridhar Reddy | Simulation, system architecture | VU2TIO |
 | Kartik Rathod | Antennas, switch-board PCB | VU36KR |
-| Ishan Rathod | Mechanical system design | |
+| Ishan Rathod | Mechanical system design | SWL |
 | K Prashanth | GNU Radio, software architecture | VU3JMT |
 | Sanjay NS (team lead) | On-air verification, RF compliance; hardware and lab safety | VU33SV |
 
